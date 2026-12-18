@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lushi Visages</title>
+<meta name="theme-color" content="#16171A">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F2F2F0,#111214);--card:light-dark(#FFFFFF,#1B1C20);--ink:light-dark(#141518,#F1F1EF);--mut:light-dark(#62656C,#A3A6AD);--line:light-dark(#DADAD6,#2E3036);--soft:light-dark(#E7E7E3,#24262B);--or:#F7871A}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#16171A;color:#F1F1EF;padding:16px}
+header .in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;background:#F1F1EF;display:grid;place-items:center;flex:none}
+header h1{margin:0;font-size:1.45rem;line-height:1.1}
+header h1 b{color:var(--or)}
+header p{margin:2px 0 0;color:#B9BBC0;font-size:.92rem}
+</style>
+<header><div class="in">
+ <span class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5" fill="#16171A"/><path d="M3 22c1-5 5-7 9-7s8 2 9 7z" fill="#16171A"/></svg></span>
+ <div><h1>Lushi <b>Visages</b></h1><p>Photos de profil : des visages inventés, tous différents</p></div>
+</div></header>
+
+<style>
+main{max-width:1040px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:18px}
+.run{background:#16171A;color:#F1F1EF;border-radius:22px;padding:16px}
+.run .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:0;border-radius:14px;min-height:48px;padding:0 18px;font-weight:800;cursor:pointer;background:var(--soft);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.go{background:var(--or);color:#fff;flex:1;font-size:1.08rem}
+.btn.stop{background:#C92A2A;color:#fff;flex:1}
+.btn.dk{background:#2A2C31;color:#F1F1EF}
+.btn:disabled{opacity:.5;cursor:default}
+.bar{height:10px;border-radius:99px;background:#2A2C31;overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--or);transition:width .4s}
+.st{font-size:.95rem;color:#C9CBD0;min-height:1.5em;margin:0}
+.st.err{color:#FFA94D}
+</style>
+<section class="run" aria-label="Génération">
+ <div class="row">
+  <button class="btn go" type="button" id="gen">Générer 24 photos</button>
+  <button class="btn stop" type="button" id="stop" hidden>Arrêter</button>
+ </div>
+ <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+ <p class="st" id="st" role="status">Réglez plus bas, puis touchez « Générer ». Comptez environ 15 secondes par photo.</p>
+</section>
+
+<style>
+.res h2,.panel h2{margin:0 0 8px;font-size:1.15rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.res h2 small{font-weight:400;color:var(--mut);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.th{position:relative;aspect-ratio:var(--ar,1);border-radius:14px;overflow:hidden;background:#2A2C31;border:0;padding:0;cursor:pointer;display:block;width:100%}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th.bw img{filter:grayscale(1)}
+.th .ok{position:absolute;left:5px;bottom:5px;background:#2F9E44;color:#fff;border-radius:8px;font-size:.75rem;font-weight:800;padding:1px 7px}
+.th.wait{display:grid;place-items:center;color:#8C8F96;font-size:.85rem}
+.empty{color:var(--mut);grid-column:1/-1;margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hint{font-size:.86rem;color:var(--mut);margin:8px 0 0}
+</style>
+<section class="res" aria-label="Mes photos">
+ <h2>Mes photos <small id="gn"></small></h2>
+ <div class="grid" id="grid"></div>
+ <div class="tools">
+  <button class="btn" type="button" id="saveAll">Tout enregistrer dans la galerie</button>
+  <button class="btn" type="button" id="clear">Vider la liste</button>
+ </div>
+ <p class="hint">Les photos enregistrées vont dans « Téléchargements », que la galerie affiche. Leur nom commence par « lushi-visage ». Quand vous avez fini, effacez-les depuis la galerie : l'application ne peut pas effacer les fichiers du téléphone.</p>
+</section>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.grp{margin-top:14px}
+.grp>span{display:block;font-weight:700;font-size:.95rem;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips label span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:.95rem}
+.chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips input:focus-visible+span{outline:3px solid var(--or);outline-offset:2px}
+textarea{width:100%;min-height:64px;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 12px;font-size:16px;resize:vertical}
+footer{max-width:1040px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-size:.84rem}
+</style>
+<section class="panel" aria-label="Réglages">
+ <h2>Réglages</h2>
+ <p class="hint" style="margin:0">« Au hasard » change à chaque photo : les 24 visages seront variés.</p>
+ <div id="opts"></div>
+ <div class="grp"><span>Détails en plus (facultatif)</span>
+  <textarea id="extra" placeholder="ex. : chemise blanche, fond bleu clair"></textarea>
+ </div>
+</section>
+
+<style>
+dialog{border:0;border-radius:20px;padding:0;background:var(--card);color:var(--ink);width:min(480px,94vw);overflow:hidden}
+dialog::backdrop{background:rgba(5,5,8,.75)}
+dialog img{display:block;width:100%;height:auto}
+dialog.bw img{filter:grayscale(1)}
+dialog .tools{padding:0 12px 12px}
+</style>
+<dialog id="dlg" aria-label="Photo"><img id="dimg" alt="Visage généré"><div class="tools"><a class="btn go" id="dsave" href="#">Enregistrer</a><button class="btn" type="button" id="ddel">Retirer</button><button class="btn" type="button" id="dclose">Fermer</button></div></dialog>
+
+<footer>Images créées par Pollinations.ai (gratuit, sans compte, modèle Flux) : il faut internet, et la description part chez eux. Sans compte, une image environ toutes les 15 secondes ; un petit logo peut apparaître. Ces visages sont inventés : ce ne sont pas de vraies personnes. Ne les utilisez pas sur des pièces d'identité, des cartes d'électeur, des enregistrements de SIM, ni pour faire croire qu'une personne existe. Une application LushiPratique.</footer>
+
+<script>
+{
+/* ---------- Choix : [libellé, texte anglais pour l'IA] ; "" = au hasard ---------- */
+const O=[
+ {id:"nb",t:"Nombre de photos",l:[["1",1],["4",4],["12",12],["24",24]],d:3},
+ {id:"fmt",t:"Format",l:[["Profil (carré)","sq"],["Portrait (3:4)","pt"]]},
+ {id:"col",t:"Couleurs",l:[["Noir et blanc","bw"],["Couleur","col"]]},
+ {id:"sexe",t:"Sexe",l:[["Au hasard",""],["Homme","man"],["Femme","woman"]]},
+ {id:"age",t:"Âge",l:[["Au hasard",""],["Jeune","young adult, about 22 years old"],["Adulte","adult, about 35 years old"],["Mûr","middle-aged, about 50 years old"],["Âgé","elderly, about 70 years old"]],r:[1,2,3]},
+ {id:"orig",t:"Origine",l:[["Africain","Central African, dark skin"],["Européen","European"],["Arabe","Arab"],["Asiatique","East Asian"],["Indien","South Asian"],["Au hasard",""]]},
+ {id:"chev",t:"Cheveux",l:[["Au hasard",""],["Courts","short hair"],["Rasés","shaved head"],["Afro","afro hair"],["Tresses","braided hair"],["Longs","long hair"],["Foulard","head wrap"]]},
+ {id:"expr",t:"Expression",l:[["Au hasard",""],["Sourire","gentle smile"],["Neutre","neutral expression"],["Sérieux","serious expression"],["Rire","laughing"]]},
+ {id:"style",t:"Style",l:[["Photo studio","studio portrait photograph, soft light, plain background"],["Photo naturelle","natural light portrait photograph, outdoors, blurred background"],["Crayon","pencil sketch portrait drawing, graphite shading"]]}
+];
+const KEY="lushi-visages-v2";
+let st={sel:{},extra:"",gal:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")st=Object.assign(st,s)}catch(e){}
+if(!Array.isArray(st.gal))st.gal=[];
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({sel:st.sel,extra:st.extra,gal:st.gal.map(g=>({u:g.u,s:g.s,bw:g.bw,sq:g.sq,saved:g.saved}))}))}catch(e){}};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const val=id=>{const g=O.find(x=>x.id===id),c=document.querySelector(`input[name="${id}"]:checked`);return g.l[c?+c.value:(g.d||0)][1]};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- Réglages ---------- */
+$("opts").innerHTML=O.map(g=>{const cur=st.sel[g.id];return `<div class="grp" role="group" aria-label="${g.t}"><span>${g.t}</span><div class="chips">${g.l.map((o,i)=>`<label><input type="radio" name="${g.id}" id="${g.id}-${i}" value="${i}"${(cur!=null?cur===i:i===(g.d||0))?" checked":""}><span>${esc(o[0])}</span></label>`).join("")}</div></div>`}).join("");
+$("extra").value=st.extra||"";
+const label=()=>{const n=val("nb");$("gen").textContent=n>1?`Générer ${n} photos`:"Générer 1 photo"};
+$("opts").addEventListener("change",e=>{st.sel[e.target.name]=+e.target.value;keep();label()});
+$("extra").addEventListener("input",()=>{st.extra=$("extra").value;keep()});
+label();
+
+/* ---------- Description, différente pour chaque photo ---------- */
+function prompt(){
+ const one=id=>{const v=val(id);if(v)return v;const g=O.find(x=>x.id===id);return pick((g.r||g.l.map((_,i)=>i)).map(i=>g.l[i][1]).filter(Boolean))};
+ const bw=val("col")==="bw";
+ return [(bw?"black and white ":"")+val("style"),"head and shoulders profile picture of a "+[one("age"),one("orig"),one("sexe")].join(" "),"looking at the camera",one("chev"),one("expr"),$("extra").value.trim(),bw?"monochrome":"natural skin tones","realistic, sharp focus, high detail, unique face"].filter(Boolean).join(", ");
+}
+const seed=()=>Math.floor(Math.random()*999999999)+1;
+const url=(p,s,sq)=>"https://image.pollinations.ai/prompt/"+encodeURIComponent(p)+`?width=${sq?768:768}&height=${sq?768:1024}&model=flux&nologo=true&seed=${s}`;
+
+/* ---------- Chargement d'une image + copie enregistrable ---------- */
+const DATA={};
+function load(u,bw){return new Promise(r=>{const im=new Image();im.crossOrigin="anonymous";const t=setTimeout(()=>{im.src="";r(null)},120000);
+ im.onload=()=>{clearTimeout(t);let d=null;try{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d");if(bw)x.filter="grayscale(1)";x.drawImage(im,0,0);d=c.toDataURL("image/jpeg",.92)}catch(e){}r({d})};
+ im.onerror=()=>{clearTimeout(t);r(null)};im.src=u})}
+
+/* ---------- File d'attente ---------- */
+const WAIT=16000;let last=0,run=false,stopNow=false;
+const say=(t,err)=>{$("st").textContent=t;$("st").className="st"+(err?" err":"")};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function pause(msg){let left=last+WAIT-Date.now();while(left>0&&!stopNow){say(`${msg} Pause du service gratuit : ${Math.ceil(left/1000)} s`);await sleep(500);left=last+WAIT-Date.now()}}
+async function batch(){
+ if(run)return;run=true;stopNow=false;
+ const n=val("nb"),bw=val("col")==="bw",sq=val("fmt")==="sq";let done=0,fail=0;
+ $("gen").hidden=true;$("stop").hidden=false;$("bar").style.width="0";
+ for(let k=0;k<n&&!stopNow;k++){
+  let ok=false;
+  for(let tr=0;tr<2&&!ok&&!stopNow;tr++){
+   const head=`Photo ${k+1} sur ${n}.`;
+   await pause(head);if(stopNow)break;
+   say(`${head} L'IA crée le visage… ${tr?"(nouvel essai)":""}`);
+   const s=seed(),u=url(prompt(),s,sq);last=Date.now();
+   const r=await load(u,bw);
+   if(r){ok=true;DATA[u]=r.d;st.gal.unshift({u,s,bw,sq});keep();draw();done++}
+   else if(!tr){last=Date.now()+6000}
+  }
+  if(!ok&&!stopNow)fail++;
+  $("bar").style.width=Math.round((k+1)/n*100)+"%";
+ }
+ run=false;$("gen").hidden=false;$("stop").hidden=true;
+ say(stopNow?`Arrêté : ${done} photo${done>1?"s":""} créée${done>1?"s":""}.`:fail?`${done} photo${done>1?"s":""} créée${done>1?"s":""}, ${fail} n'${fail>1?"ont":"a"} pas abouti (internet ou service occupé).`:`Terminé : ${done} photo${done>1?"s":""}. Touchez « Tout enregistrer dans la galerie ».`,!!fail&&!done);
+}
+$("gen").addEventListener("click",batch);
+$("stop").addEventListener("click",()=>{stopNow=true;say("Arrêt après la photo en cours…")});
+
+/* ---------- Liste ---------- */
+function draw(){
+ $("gn").textContent=st.gal.length?st.gal.length+" photo"+(st.gal.length>1?"s":""):"";
+ $("grid").innerHTML=st.gal.length?st.gal.map((g,i)=>`<button type="button" class="th${g.bw?" bw":""}" style="--ar:${g.sq?"1":"3/4"}" data-i="${i}" aria-label="Voir la photo ${i+1}"><img src="${esc(g.u)}" alt="" loading="lazy">${g.saved?'<span class="ok">✓ galerie</span>':""}</button>`).join(""):`<p class="empty">Les photos créées s'afficheront ici.</p>`;
+}
+async function dataOf(g){if(DATA[g.u])return DATA[g.u];const r=await load(g.u,g.bw);if(r&&r.d)DATA[g.u]=r.d;return DATA[g.u]||null}
+function dl(href,name){const a=document.createElement("a");a.href=href;a.download=name;document.body.append(a);a.click();a.remove()}
+$("saveAll").addEventListener("click",async()=>{
+ const L=st.gal.filter(g=>!g.saved);if(!L.length){say("Toutes les photos sont déjà enregistrées.");return}
+ let n=0;for(const g of L){say(`Enregistrement ${n+1} sur ${L.length}…`);const d=await dataOf(g);if(d){dl(d,"lushi-visage-"+g.s+".jpg");g.saved=1;n++;await sleep(700)}}
+ keep();draw();
+ say(n===L.length?`${n} photo${n>1?"s":""} envoyée${n>1?"s":""} dans Téléchargements (visible dans la galerie). Si le téléphone demande d'autoriser plusieurs téléchargements, acceptez.`:`${n} sur ${L.length} enregistrées. Pour les autres : ouvrez la photo, puis appui long sur l'image et « Enregistrer l'image ».`,n<L.length);
+});
+$("clear").addEventListener("click",()=>{if(run)return;st.gal=[];for(const k in DATA)delete DATA[k];keep();draw();say("Liste vidée. Pensez à effacer aussi les photos dans la galerie.")});
+
+/* ---------- Une photo ---------- */
+const dlg=$("dlg");let cur=-1;
+$("grid").addEventListener("click",async e=>{
+ const t=e.target.closest("[data-i]");if(!t)return;cur=+t.dataset.i;const g=st.gal[cur];
+ $("dimg").src=g.u;dlg.className=g.bw?"bw":"";$("dsave").removeAttribute("href");
+ try{dlg.showModal()}catch(x){dlg.setAttribute("open","")}
+ const d=await dataOf(g);if(d&&st.gal[cur]===g){$("dsave").href=d;$("dsave").download="lushi-visage-"+g.s+".jpg"}
+});
+$("dsave").addEventListener("click",()=>{const g=st.gal[cur];if(g&&$("dsave").href){g.saved=1;keep();draw()}});
+$("ddel").addEventListener("click",()=>{if(cur>=0){st.gal.splice(cur,1);keep();draw()}dlg.close()});
+$("dclose").addEventListener("click",()=>dlg.close());
+draw();
+}
+</script>
+</body>
+</html>
