@@ -1,0 +1,330 @@
+# Usine à APK de Lushi Visages (LushiPratique)
+# À chaque nouvel index.html, GitHub fabrique lushi-visages.apk et le met dans « Releases » :
+# https://github.com/lushipratique-tech/lushi-visages/releases/download/apk/lushi-visages.apk
+# Clé de signature (la même que Kalamu) : secrets KEYSTORE_B64 et KS_PASS
+# dans Settings > Secrets and variables > Actions. Sans eux, l'APK est signé avec une clé de test.
+name: Fabriquer APK Lushi Visages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['index.html']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-visages
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prendre les fichiers du dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Préparer le projet Android
+        run: |
+          mkdir app && cd app
+          npm init -y > /dev/null
+          npm install @capacitor/core@6.2.0 @capacitor/cli@6.2.0 @capacitor/android@6.2.0
+          mkdir www
+          cp ../index.html www/index.html
+          npx cap init "Lushi Visages" com.lushipratique.visages --web-dir www
+          npx cap add android
+          # icône de Lushi Visages
+          base64 -d > icon.png <<'FIN'
+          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
+          FIN
+          for d in android/app/src/main/res/mipmap-*dpi; do
+            cp icon.png "$d/ic_launcher.png"
+            cp icon.png "$d/ic_launcher_round.png"
+          done
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          # écran de démarrage noir avec l'icône
+          find android/app/src/main/res -name 'splash.png' -delete
+          mkdir -p android/app/src/main/res/drawable
+          cat > android/app/src/main/res/drawable/splash.xml <<'FIN'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item><shape><solid android:color="#16171A"/></shape></item>
+              <item android:gravity="center" android:drawable="@mipmap/ic_launcher"/>
+          </layer-list>
+          FIN
+          # module Android : enregistrer dans la galerie et effacer
+          J=android/app/src/main/java/com/lushipratique/visages
+          mkdir -p $J
+          cat > $J/MainActivity.java <<'FIN'
+          package com.lushipratique.visages;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(LushiGalerie.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          FIN
+          cat > $J/LushiGalerie.java <<'FIN'
+          package com.lushipratique.visages;
+
+          import android.content.ContentResolver;
+          import android.content.ContentValues;
+          import android.graphics.Bitmap;
+          import android.graphics.BitmapFactory;
+          import android.graphics.Canvas;
+          import android.graphics.ColorMatrix;
+          import android.graphics.ColorMatrixColorFilter;
+          import android.graphics.Paint;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Environment;
+          import android.provider.MediaStore;
+          import android.util.Base64;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import java.io.ByteArrayOutputStream;
+          import java.io.InputStream;
+          import java.io.OutputStream;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+
+          // Lushi Visages : enregistrer les photos dans la galerie (album LushiVisages) et les effacer après usage
+          @CapacitorPlugin(name = "LushiGalerie")
+          public class LushiGalerie extends Plugin {
+
+              private static final String ALBUM = "LushiVisages";
+
+              @PluginMethod
+              public void saveImage(final PluginCall call) {
+                  final String data = call.getString("data", null);
+                  final String url = call.getString("url", null);
+                  final String name = call.getString("name", "lushi-visage.jpg");
+                  final boolean bw = Boolean.TRUE.equals(call.getBoolean("bw", false));
+                  new Thread(() -> {
+                      try {
+                          if (Build.VERSION.SDK_INT < 29) {
+                              call.reject("Android 10 ou plus est nécessaire pour la galerie");
+                              return;
+                          }
+                          byte[] bytes;
+                          if (data != null && data.length() > 0) {
+                              String b = data;
+                              int c = b.indexOf(',');
+                              if (b.startsWith("data:") && c > 0) b = b.substring(c + 1);
+                              bytes = Base64.decode(b, Base64.DEFAULT);
+                          } else if (url != null && url.length() > 0) {
+                              bytes = download(url);
+                              if (bw) bytes = toGray(bytes);
+                          } else {
+                              call.reject("rien à enregistrer");
+                              return;
+                          }
+                          ContentResolver cr = getContext().getContentResolver();
+                          ContentValues v = new ContentValues();
+                          v.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+                          v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                          v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/" + ALBUM);
+                          v.put(MediaStore.Images.Media.IS_PENDING, 1);
+                          Uri col = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+                          Uri item = cr.insert(col, v);
+                          if (item == null) {
+                              call.reject("la galerie a refusé l'image");
+                              return;
+                          }
+                          try (OutputStream os = cr.openOutputStream(item)) {
+                              os.write(bytes);
+                              os.flush();
+                          }
+                          ContentValues done = new ContentValues();
+                          done.put(MediaStore.Images.Media.IS_PENDING, 0);
+                          cr.update(item, done, null, null);
+                          JSObject r = new JSObject();
+                          r.put("ok", true);
+                          call.resolve(r);
+                      } catch (Exception e) {
+                          call.reject("erreur : " + e.getMessage());
+                      }
+                  }).start();
+              }
+
+              @PluginMethod
+              public void deleteAll(final PluginCall call) {
+                  new Thread(() -> {
+                      try {
+                          int n = 0;
+                          if (Build.VERSION.SDK_INT >= 29) {
+                              Uri col = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+                              n = getContext().getContentResolver().delete(col,
+                                      MediaStore.Images.Media.RELATIVE_PATH + " LIKE ?",
+                                      new String[] { Environment.DIRECTORY_PICTURES + "/" + ALBUM + "%" });
+                          }
+                          JSObject r = new JSObject();
+                          r.put("count", n);
+                          call.resolve(r);
+                      } catch (Exception e) {
+                          call.reject("erreur : " + e.getMessage());
+                      }
+                  }).start();
+              }
+
+              private static byte[] download(String adr) throws Exception {
+                  String cur = adr;
+                  for (int i = 0; i < 5; i++) {
+                      HttpURLConnection c = (HttpURLConnection) new URL(cur).openConnection();
+                      c.setConnectTimeout(30000);
+                      c.setReadTimeout(120000);
+                      c.setInstanceFollowRedirects(true);
+                      int code = c.getResponseCode();
+                      if (code >= 300 && code < 400 && c.getHeaderField("Location") != null) {
+                          cur = new URL(new URL(cur), c.getHeaderField("Location")).toString();
+                          c.disconnect();
+                          continue;
+                      }
+                      if (code != 200) throw new Exception("le serveur a répondu " + code);
+                      try (InputStream in = c.getInputStream()) {
+                          ByteArrayOutputStream out = new ByteArrayOutputStream();
+                          byte[] buf = new byte[16384];
+                          int k;
+                          while ((k = in.read(buf)) > 0) out.write(buf, 0, k);
+                          return out.toByteArray();
+                      } finally {
+                          c.disconnect();
+                      }
+                  }
+                  throw new Exception("trop de redirections");
+              }
+
+              private static byte[] toGray(byte[] src) {
+                  Bitmap b = BitmapFactory.decodeByteArray(src, 0, src.length);
+                  if (b == null) return src;
+                  Bitmap g = Bitmap.createBitmap(b.getWidth(), b.getHeight(), Bitmap.Config.ARGB_8888);
+                  ColorMatrix m = new ColorMatrix();
+                  m.setSaturation(0);
+                  Paint p = new Paint();
+                  p.setColorFilter(new ColorMatrixColorFilter(m));
+                  new Canvas(g).drawBitmap(b, 0, 0, p);
+                  ByteArrayOutputStream out = new ByteArrayOutputStream();
+                  g.compress(Bitmap.CompressFormat.JPEG, 92, out);
+                  return out.toByteArray();
+              }
+          }
+          FIN
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+
+      - name: Construire l'APK
+        run: |
+          cd app/android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Signer l'APK
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KS_ALIAS: ${{ secrets.KS_ALIAS }}
+        run: |
+          APK=app/android/app/build/outputs/apk/debug/app-debug.apk
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KS_PASS" ]; then
+            echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > cle.p12
+            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            "$BT/zipalign" -p -f 4 "$APK" aligne.apk
+            "$BT/apksigner" sign --ks cle.p12 --ks-pass env:KS_PASS --ks-key-alias "${KS_ALIAS:-kalamu}" --key-pass env:KS_PASS --out lushi-visages.apk aligne.apk
+            "$BT/apksigner" verify lushi-visages.apk
+            rm -f cle.p12 aligne.apk
+          else
+            echo "::warning::Secrets KEYSTORE_B64 et KS_PASS absents : APK signé avec une clé de test. Avant chaque mise à jour, il faudra désinstaller l'ancienne version."
+            cp "$APK" lushi-visages.apk
+          fi
+
+      - name: Garder l'APK dans les résultats
+        uses: actions/upload-artifact@v4
+        with:
+          name: lushi-visages-apk
+          path: lushi-visages.apk
+
+      - name: Mettre l'APK dans Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view apk > /dev/null 2>&1 || gh release create apk --title "Lushi Visages (APK)" --notes "Dernière version de l'application Android Lushi Visages."
+          gh release upload apk lushi-visages.apk --clobber
